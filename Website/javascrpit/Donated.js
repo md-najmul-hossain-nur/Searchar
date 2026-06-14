@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!donorEmail.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail)) {
       setDonationAlert('error', 'Please enter a valid email address.');
       emailInput?.focus();
       return;

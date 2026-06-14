@@ -84,7 +84,7 @@ def search_posts():
                         )
                         
                         dist = result.get('distance', 1.0)
-                        if result.get('verified', False) or dist < 0.55:
+                        if result.get('verified', False):
                             is_match_found = True
                             if dist < best_distance:
                                 best_distance = dist
@@ -176,7 +176,7 @@ def search_cctv():
                             )
                             dist = result.get('distance', 1.0)
                             print(f"Distance: {dist}")
-                            if result.get('verified', False) or dist < 0.85:
+                            if result.get('verified', False):
                                 is_match = True
                                 if dist < best_distance:
                                     best_distance = dist
@@ -251,7 +251,7 @@ def search_cctv():
                                     detector_backend="opencv"
                                 )
                                 dist = result.get('distance', 1.0)
-                                if result.get('verified', False) or dist < 0.85:
+                                if result.get('verified', False):
                                     is_match = True
                                     if dist < best_distance:
                                         best_distance = dist

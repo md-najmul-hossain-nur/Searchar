@@ -7,13 +7,13 @@ date_default_timezone_set('Asia/Dhaka');
 
 header('Content-Type: text/csv; charset=utf-8');
 $filename = 'donations_report_' . date('Ymd_His') . '.csv';
-header('Content-Disposition: attachment; filename=' . $filename);
+header('Content-Disposition: attachment; filename="' . $filename . '"');
 
 // Emit BOM so Excel opens UTF-8 correctly (à§³, Bangla)
 echo "\xEF\xBB\xBF";
 
 $out = fopen('php://output', 'w');
-fputcsv($out, ['Donor Name', 'Email', 'Mobile', 'TxID', 'Amount', 'Date', 'Anonymous']);
+fputcsv($out, ['Donor Name', 'Email', 'Mobile', 'TxID', 'Amount', 'Date', 'Anonymous', 'Message']);
 
 function columnExists(PDO $pdo, string $tableName, string $columnName): bool {
     $stmt = $pdo->prepare("SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c LIMIT 1");
@@ -25,7 +25,7 @@ try {
     $hasSenderMobile = columnExists($pdo, 'donations', 'sender_mobile');
     $hasTxId = columnExists($pdo, 'donations', 'tx_id');
     $hasDonorEmail = columnExists($pdo, 'donations', 'donor_email');
-    $selectParts = ['donor_name', 'amount', 'date', 'anonymous'];
+    $selectParts = ['donor_name', 'amount', 'date', 'anonymous', 'message'];
     $selectParts[] = $hasSenderMobile ? 'sender_mobile' : 'NULL AS sender_mobile';
     $selectParts[] = $hasTxId ? 'tx_id' : 'NULL AS tx_id';
     $selectParts[] = $hasDonorEmail ? 'donor_email' : 'NULL AS donor_email';
@@ -35,7 +35,7 @@ try {
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $found = true;
         $amountRaw = $row['amount'] ?? '';
-        $amountFormatted = is_numeric($amountRaw) ? 'à§³' . number_format((float)$amountRaw, 0) : (string)$amountRaw;
+        $amountFormatted = is_numeric($amountRaw) ? '৳' . number_format((float)$amountRaw, 2) : (string)$amountRaw;
 
         $rawDate = (string)($row['date'] ?? '');
         $formattedDate = $rawDate;
@@ -54,15 +54,16 @@ try {
             $row['tx_id'] ?? '',
             $amountFormatted,
             $formattedDate,
-            $row['anonymous'] ?? '',
+            (int)($row['anonymous'] ?? 0) === 1 ? 'Yes' : 'No',
+            $row['message'] ?? '',
         ]);
     }
 
     if (!$found) {
-        fputcsv($out, ['No data', '', '', '', '', '', '']);
+        fputcsv($out, ['No data', '', '', '', '', '', '', '']);
     }
 } catch (Throwable $e) {
-    fputcsv($out, ['Error', 'Unable to fetch donations', '', '', '', '', '']);
+    fputcsv($out, ['Error', 'Unable to fetch donations', '', '', '', '', '', '']);
 }
 
 fclose($out);

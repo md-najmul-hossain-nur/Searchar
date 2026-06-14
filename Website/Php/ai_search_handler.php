@@ -115,7 +115,7 @@ if ($action === 'search_posts') {
 
 } elseif ($action === 'search_cctv') {
     // Fetch all recorded cctv feeds and active webcams
-    $stmt = $pdo->query("SELECT feed_id, feed_label, camera_location, feed_type, video_path FROM camera_cctv_feeds WHERE feed_type = 'webcam' AND is_active = 1");
+    $stmt = $pdo->query("SELECT feed_id, feed_label, camera_location, feed_type, video_path FROM camera_cctv_feeds WHERE is_active = 1 AND is_deleted = 0 AND allow_ai_detection = 1 AND video_path IS NOT NULL");
     $feeds = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $videoPaths = [];

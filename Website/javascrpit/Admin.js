@@ -5007,30 +5007,37 @@ async function checkFireDetectorStatus() {
 setInterval(checkFireDetectorStatus, 3000);
 setTimeout(checkFireDetectorStatus, 500);
 
-async function scanForFireNow() {
+async function toggleFireDetector() {
   const btn = document.getElementById('fire-detector-toggle-btn');
   if (!btn) return;
 
+  const currentStatus = btn.dataset.currentStatus || 'offline';
+  const newAction = currentStatus === 'online' ? 'stop' : 'start';
+
   const originalHtml = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Scanning cameras...';
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
 
   try {
-    const res = await fetch('../Php/python_scan_fire_now.php', {
-      method: 'POST'
+    const res = await fetch('../Php/toggle_fire_detector.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: newAction })
     });
     const data = await res.json();
-    if (data.success) {
-      alert(`Scan complete. Found ${data.fires_found} fire(s).`);
-      loadFireAlerts(); // reload the table with new data
+    if (!data.success) {
+      alert('Error: ' + data.error);
+      btn.innerHTML = originalHtml;
+      btn.disabled = false;
     } else {
-      alert('Error during scan: ' + data.error);
+      if (newAction === 'start') {
+          alert('Fire Engine is starting in the background! Please wait a few seconds for the status to turn Online.');
+      }
     }
   } catch (err) {
-    alert('Failed to connect to Python Server.');
-  } finally {
-    btn.disabled = false;
+    alert('Failed to connect to server.');
     btn.innerHTML = originalHtml;
+    btn.disabled = false;
   }
 }
 

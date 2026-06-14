@@ -34,28 +34,39 @@ def get_fire_detector_status():
 
 def detect_fire(frame):
     """
-    OpenCV heuristic for fire detection using tight HSV thresholds to minimise
-    false positives from sunsets, orange objects, and bright indoor lighting.
+    OpenCV heuristic for fire detection using tight HSV thresholds AND RGB constraints
+    to minimise false positives from sunsets, orange objects, and bright indoor lighting.
     """
     blur = cv2.GaussianBlur(frame, (21, 21), 0)
     hsv = cv2.cvtColor(blur, cv2.COLOR_BGR2HSV)
 
-    # Tight fire range: hue 0-20 (red→orange only), high saturation, high brightness.
-    # Deliberately excludes yellow-green (hue 20-35) and low-saturation warm tones.
-    lower = np.array([0, 120, 170], dtype="uint8")
-    upper = np.array([20, 255, 255], dtype="uint8")
+    # Tight fire range: hue 0-25, high saturation, high brightness.
+    lower = np.array([0, 120, 180], dtype="uint8")
+    upper = np.array([25, 255, 255], dtype="uint8")
+    hsv_mask = cv2.inRange(hsv, lower, upper)
 
-    mask = cv2.inRange(hsv, lower, upper)
+    # RGB Constraint: Fire is typically R > G > B and R must be very high
+    B = blur[:,:,0]
+    G = blur[:,:,1]
+    R = blur[:,:,2]
+    
+    # R > G > B and R > 200
+    rgb_mask = (R > G) & (G > B) & (R > 200)
+    rgb_mask = rgb_mask.astype(np.uint8) * 255
+
+    # Combine both masks
+    mask = cv2.bitwise_and(hsv_mask, rgb_mask)
 
     num_fire_pixels = cv2.countNonZero(mask)
     total_pixels = frame.shape[0] * frame.shape[1]
 
-    # Require > 8% fire pixels AND > 12000 absolute pixels to avoid tiny false blobs
+    # Require > 2% fire pixels AND > 5000 absolute pixels to avoid tiny false blobs
+    # We lowered the ratio requirement because the combined HSV+RGB mask is much stricter
     ratio = (num_fire_pixels / total_pixels) * 100
-    if ratio > 8.0 and num_fire_pixels > 12000:
+    if ratio > 2.0 and num_fire_pixels > 5000:
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-        # At least one contour must be large enough (500 px²) to rule out noise
+        # At least one contour must be large enough
         large_contours = [cnt for cnt in contours if cv2.contourArea(cnt) > 500]
         if not large_contours:
             return False, "0%", frame
@@ -67,8 +78,7 @@ def detect_fire(frame):
             cv2.putText(output_frame, 'FIRE DETECTED', (x, y - 10),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
 
-        # Honest confidence: starts low, only reaches high values at clearly high ratios
-        conf = min(95, 40 + int(ratio * 10))
+        conf = min(99, 50 + int(ratio * 15))
         return True, f"{conf}% High", output_frame
 
     return False, "0%", frame
@@ -168,6 +178,9 @@ def trigger_alert(feed_id, frame, confidence):
         logger.error(f"HTTP Error triggering alert: {e}")
 
 def run_fire_scan_once():
+    if not FIRE_DETECTOR_ENABLED:
+        logger.info("Fire detector is disabled — skipping scan.")
+        return 0
     logger.info("Running manual Fire Detector scan...")
     fires_found = 0
     try:
@@ -181,3 +194,33 @@ def run_fire_scan_once():
     except Exception as e:
         logger.error(f"Error in manual fire scan: {e}")
     return fires_found
+
+def start_continuous_scan(interval=5):
+    logger.info(f"Starting continuous fire detection every {interval} seconds...")
+    while True:
+        if FIRE_DETECTOR_ENABLED:
+            run_fire_scan_once()
+        time.sleep(interval)
+
+from flask import Flask, jsonify
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)
+
+@app.route('/api/fire_detect/status', methods=['GET', 'POST'])
+def fire_status():
+    return jsonify({'success': True, 'status': 'online'})
+
+@app.route('/api/fire_detect/stop', methods=['GET', 'POST'])
+def fire_stop():
+    import os
+    import signal
+    threading.Timer(0.5, lambda: os.kill(os.getpid(), signal.SIGTERM)).start()
+    return jsonify({'success': True, 'message': 'Stopping fire detector'})
+
+if __name__ == "__main__":
+    import threading
+    t = threading.Thread(target=start_continuous_scan, args=(5,), daemon=True)
+    t.start()
+    app.run(host='127.0.0.1', port=5002, debug=False, use_reloader=False)

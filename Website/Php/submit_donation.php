@@ -56,7 +56,7 @@ try {
     $txId = trim((string)($_POST['txid'] ?? ''));
     $message = trim((string)($_POST['message'] ?? ''));
     $anonymous = !empty($_POST['anonymous']) ? 1 : 0;
-    $receiverNumber = trim((string)($_POST['receiver_number'] ?? ''));
+    $receiverNumber = '01743094595'; // hardcoded — never trust user input for receiver
 
     if ($donorName === '' || mb_strlen($donorName) < 2) {
         http_response_code(400);
@@ -89,6 +89,15 @@ try {
     }
 
     ensureDonationsTable($pdo);
+
+    // Prevent duplicate TXID submissions
+    $dupCheck = $pdo->prepare('SELECT 1 FROM donations WHERE tx_id = :tx_id LIMIT 1');
+    $dupCheck->execute([':tx_id' => $txId]);
+    if ($dupCheck->fetchColumn()) {
+        http_response_code(409);
+        echo json_encode(['success' => false, 'error' => 'This Transaction ID has already been submitted.']);
+        exit;
+    }
     ensureColumn($pdo, 'donor_email', 'donor_email VARCHAR(255) DEFAULT NULL');
     ensureColumn($pdo, 'sender_mobile', 'sender_mobile VARCHAR(30) DEFAULT NULL');
     ensureColumn($pdo, 'tx_id', 'tx_id VARCHAR(120) DEFAULT NULL');
