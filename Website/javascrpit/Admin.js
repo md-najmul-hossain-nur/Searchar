@@ -797,8 +797,10 @@ document.addEventListener('click', function (event) {
             <td>
               <button class="view-profile-btn" data-post-details="1">View Details</button>
               <button class="ghost" data-post-send-crime="1" ${isReported ? 'disabled' : ''}>${isReported ? 'Reported' : 'Make Report'}</button>
-              <button class="approve-btn" data-post-action="approve" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Approve</button>
-              <button class="approve-btn" style="background:#1877f2; color:#ffffff;" data-post-action="approve_share" ${statusClass(row.status) === 'status-rejected' || row.is_share == 1 || row.share_anonymous == 1 ? 'disabled' : ''}><i class="fa-brands fa-facebook"></i> ${row.is_share == 1 ? 'Shared FB' : (row.share_anonymous == 1 ? 'No Share (Anon)' : 'Share FB')}</button>
+              ${(row.share_facebook == 1 && row.share_anonymous != 1) 
+                ? `<button class="approve-btn" style="background:#1877f2; color:#ffffff;" data-post-action="approve_share" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Approve (Web & FB)</button>`
+                : `<button class="approve-btn" data-post-action="approve" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Website Approve</button>`
+              }
               <button class="reject-btn" data-post-action="reject" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Reject</button>
             </td>
           </tr>
