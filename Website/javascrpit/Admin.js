@@ -797,10 +797,10 @@ document.addEventListener('click', function (event) {
             <td>
               <button class="view-profile-btn" data-post-details="1">View Details</button>
               <button class="ghost" data-post-send-crime="1" ${isReported ? 'disabled' : ''}>${isReported ? 'Reported' : 'Make Report'}</button>
-              ${(row.share_facebook == 1 && row.share_anonymous != 1) 
-                ? `<button class="approve-btn" style="background:#1877f2; color:#ffffff;" data-post-action="approve_share" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Approve (Web & FB)</button>`
-                : `<button class="approve-btn" data-post-action="approve" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Website Approve</button>`
-              }
+              ${(row.share_facebook == 1 && row.share_anonymous != 1)
+            ? `<button class="approve-btn" style="background:#1877f2; color:#ffffff;" data-post-action="approve_share" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Approve (Web & FB)</button>`
+            : `<button class="approve-btn" data-post-action="approve" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Website Approve</button>`
+          }
               <button class="reject-btn" data-post-action="reject" ${statusClass(row.status) !== 'status-pending' ? 'disabled' : ''}>Reject</button>
             </td>
           </tr>
@@ -5033,7 +5033,7 @@ async function toggleFireDetector() {
       btn.disabled = false;
     } else {
       if (newAction === 'start') {
-          alert('Fire Engine is starting in the background! Please wait a few seconds for the status to turn Online.');
+        alert('Fire Engine is starting in the background! Please wait a few seconds for the status to turn Online.');
       }
     }
   } catch (err) {
