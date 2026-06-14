@@ -2421,7 +2421,7 @@ function openAddVolunteerModal() {
       const isClosed = String(r.status || '').toLowerCase() === 'closed';
       const isClosedByAI = String(r.description || '').includes('[Closed by Admin AI');
       const assignDisabled = isClosed || actState.assigned || assignedCrimes.has(r.id) || actState.rejected;
-      const cctvDisabled = isClosed || actState.cctv || actState.rejected;
+      const cctvDisabled = isClosed || actState.cctv || actState.rejected || mediaCount === 0;
 
       let actionButtonsHtml = '';
       if (isClosed) {
@@ -2527,6 +2527,13 @@ function openAddVolunteerModal() {
     crime.updated_at = new Date().toISOString();
     saveCrimeReports(demoCrimes);
     applyFilters();
+
+    // Call server to persist the status in the database
+    fetch('../Php/admin_update_crime_status.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ case_id: id, status: newStatus })
+    }).catch(err => console.error('Failed to update crime status on server', err));
   }
   window.updateCrimeCaseStatusFromMission = function (id, status = 'closed') {
     const caseId = String(id || '').trim();
@@ -2773,6 +2780,11 @@ function openAddVolunteerModal() {
               existingRow.style.backgroundColor = '#f1f5f9';
               setTimeout(() => { existingRow.style.backgroundColor = ''; }, 1500);
               saveActiveInvestigations();
+            }
+            
+            // Mark case as actioned in crime table
+            if (String(crime.status || 'new').toLowerCase() === 'new') {
+              updateCrimeStatus(id, 'actioned');
             }
           }
         } else {
@@ -5301,6 +5313,11 @@ async function confirmAiMatch(btn, sourceType) {
     if (invRow) {
       invRow.remove();
       saveActiveInvestigations();
+    }
+    
+    // Update Crime table status to closed in UI
+    if (typeof window.updateCrimeCaseStatusFromMission === 'function') {
+      window.updateCrimeCaseStatusFromMission(caseId, 'closed');
     }
 
     // Trigger global UI refresh if needed

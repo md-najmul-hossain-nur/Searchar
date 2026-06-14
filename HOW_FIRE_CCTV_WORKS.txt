@@ -1,0 +1,182 @@
+========================================================
+  SEARCHAR - FIRE DETECTION + CCTV WORKFLOW
+  (Simple Step-by-Step Guide)
+========================================================
+
+
+========================================================
+ PART 1: CCTV SETUP (Camera Contributor Side)
+========================================================
+
+STEP 1 — Camera Contributor registers on the site
+  └─ Goes to Camera Contribution section
+  └─ Registers with name, email, location
+
+STEP 2 — Contributor uploads their CCTV feed/video
+  └─ Uploads a video clip or live snapshot
+  └─ Gives it a label (e.g. "Front Gate Camera")
+  └─ Gives location (e.g. "Mirpur, Dhaka")
+  └─ Enables "Allow AI Detection" toggle
+
+STEP 3 — System saves the feed info in database
+  Table: camera_cctv_feeds
+  Columns: feed_id, camera_id, feed_label, camera_location,
+           video_path, allow_ai_detection
+
+
+========================================================
+ PART 2: FIRE DETECTION ENGINE STARTUP (Admin Side)
+========================================================
+
+STEP 4 — Admin opens Admin Panel → goes to "Fire Detection" section
+
+STEP 5 — Admin clicks "Turn On Fire Detection" button
+  └─ Browser sends request to: toggle_fire_detector.php
+  └─ PHP runs: start_fire.bat
+  └─ start_fire.bat runs: python fire_detector.py
+
+STEP 6 — fire_detector.py starts TWO things at once:
+  Thing 1: Background scan thread (runs every 5 seconds)
+  Thing 2: Flask web server on port 5002
+           (so Admin panel can check if it is online)
+
+
+========================================================
+ PART 3: FIRE SCAN LOOP (Automatic, every 5 seconds)
+========================================================
+
+STEP 7 — Every 5 seconds, fire_detector.py does this:
+
+  [A] Calls: python_fetch_cctv_feeds.php
+      └─ Gets list of all active CCTV feeds from database
+         (only feeds with allow_ai_detection = 1)
+
+  [B] For each feed:
+      └─ Looks for latest snapshot file:
+         uploads/cctv_snapshots/feed_{id}_latest.jpg
+      └─ If no snapshot, tries video file directly
+
+  [C] Runs detect_fire() on the image/frame:
+      └─ Converts image to HSV color space
+      └─ Checks for fire-colored pixels (orange/red hues)
+      └─ Also checks: R > G > B and R > 200 (RGB constraint)
+      └─ Fire must cover > 2% of frame AND > 5000 pixels
+      └─ Contour must be large enough (area > 500)
+
+  [D] If fire detected:
+      └─ Saves a snapshot: Images/fire_snapshots/fire_{id}_{time}.jpg
+      └─ Calls: python_insert_fire_alert.php
+      └─ Inserts into database table: fire_alerts
+         (feed_id, confidence, snapshot_url, status='new')
+      └─ Waits 10 seconds before alerting same camera again
+
+
+========================================================
+ PART 4: ADMIN SEES ALERT
+========================================================
+
+STEP 8 — Admin panel auto-refreshes fire alerts table
+  └─ Calls: admin_fetch_fire_alerts.php
+  └─ Shows table with:
+     Alert ID | Camera | Location | Time | Confidence | Snapshot | Status
+
+STEP 9 — Admin sees "New Alert" in the table
+
+STEP 10 — Admin clicks an action button:
+  ┌─ "Call Fire Station"  → status = fire_station_called
+  ├─ "Notify Police"      → status = police_dispatched
+  ├─ "Notify Cameraman"   → status = camera_man_notified
+  └─ "Dismiss"            → status = dismissed
+
+STEP 11 — admin_action_fire_alert.php runs:
+  └─ Updates fire_alerts table with new status
+  └─ Sends email to the Camera Contributor:
+     "Fire detected on your camera [name] at [location].
+      Action taken: [action]. Please check immediately."
+
+
+========================================================
+ PART 5: STATUS INDICATOR ON ADMIN PANEL
+========================================================
+
+Every 3 seconds, Admin.js checks if fire_detector.py is running:
+  └─ Calls toggle_fire_detector.php with action=status
+  └─ PHP pings: http://127.0.0.1:5002/api/fire_detect/status
+  └─ If response received → shows GREEN "Detector: Online"
+  └─ If no response      → shows RED "Detector: Offline"
+
+
+========================================================
+ FULL FLOW SUMMARY (Short Version)
+========================================================
+
+Camera Contributor uploads CCTV feed
+          ↓
+Admin turns ON Fire Detection
+          ↓
+fire_detector.py starts scanning every 5 seconds
+          ↓
+Checks each CCTV feed for fire pixels (HSV + RGB)
+          ↓
+Fire found → saves snapshot → inserts alert into DB
+          ↓
+Admin panel shows new alert in table
+          ↓
+Admin clicks action → DB updated → Email sent to camera owner
+
+
+========================================================
+ FILES INVOLVED
+========================================================
+
+Python:
+  PythonAI/fire_detector.py       ← main fire scan engine
+
+PHP:
+  Php/python_fetch_cctv_feeds.php ← get active feeds from DB
+  Php/python_insert_fire_alert.php← save fire alert to DB
+  Php/toggle_fire_detector.php    ← start/stop/status control
+  Php/admin_fetch_fire_alerts.php ← admin table data
+  Php/admin_action_fire_alert.php ← admin takes action + sends email
+
+Batch:
+  start_fire.bat                  ← launches fire_detector.py
+
+HTML/JS:
+  Html/Admin.html                 ← fire detection section UI
+  javascrpit/Admin.js             ← polling, rendering, actions
+
+Database Tables:
+  camera_cctv_feeds               ← registered cameras
+  fire_alerts                     ← detected fire alerts
+
+
+========================================================
+ IMPORTANT PORTS
+========================================================
+
+  app.py (AI face search)    → PORT 5001
+  fire_detector.py (fire)    → PORT 5002
+
+  Both must be running separately for full functionality.
+
+
+========================================================
+ HOW TO START (Manual)
+========================================================
+
+1. Start XAMPP (Apache + MySQL)
+
+2. Start AI Engine (for face search):
+   Double-click: start_ai.bat
+   OR Admin Panel → AI Investigation → "Start Python AI Engine"
+
+3. Start Fire Engine:
+   Double-click: start_fire.bat
+   OR Admin Panel → Fire Detection → "Turn On Fire Detection"
+
+4. Open browser: http://localhost/Searchar/Website/Html/Admin.html
+
+Done. Fire scanning will begin automatically every 5 seconds.
+
+========================================================
