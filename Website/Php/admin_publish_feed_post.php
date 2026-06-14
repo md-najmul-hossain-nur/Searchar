@@ -18,8 +18,8 @@ $referer = (string)($_SERVER['HTTP_REFERER'] ?? '');
 $isAdminPanelRef = false;
 if ($referer !== '') {
     $isAdminPanelRef = (
-        stripos($referer, '/Website/Html/Admin.html') !== false ||
-        stripos($referer, '/Website/Html/Admin.php') !== false
+        stripos($referer, 'admin') !== false ||
+        stripos($referer, 'admin') !== false
     );
 }
 

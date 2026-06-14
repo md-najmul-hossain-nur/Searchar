@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Searchar</title>
+    <title>Admin Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Font Awesome (if you need icons later) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -16,7 +16,7 @@
     <!-- Leaflet Heatmap plugin -->
     <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
     <!-- Main CSS -->
-    <link rel="stylesheet" href="../css/Admin.css">
+    <link rel="stylesheet" href="../css/Admin.css?v=20260614b">
     <link rel="stylesheet" href="../css/messenger_shared.css">
 
 </head>
@@ -86,8 +86,12 @@
 
         </div>
     </div>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
     <div class="main-content">
         <div class="navbar">
+            <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
             <div class="navbar-title">Admin Dashboard</div>
             <div class="navbar-search">
                 <div class="global-smart-search">
@@ -2901,7 +2905,7 @@
 
     <!-- Chart.js CDN for demo chart drawing (remove if you use your own chart lib) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="../javascrpit/Admin.js?v=20260611d"></script>
+    <script src="../javascrpit/Admin.js?v=20260614a"></script>
 </body>
 
 </html>

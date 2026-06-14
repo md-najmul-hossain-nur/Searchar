@@ -4722,3 +4722,344 @@ h4 {
     transform: none;
     box-shadow: none;
 }
+
+/* ================================================================
+   RESPONSIVE DESIGN — Full Mobile/Tablet Support
+   ================================================================ */
+
+/* --- Hamburger toggle button --- */
+.sidebar-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 8px 10px;
+  color: #222a42;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
+  margin-right: 10px;
+}
+.sidebar-toggle-btn:hover {
+  background: #f1f5f9;
+  border-color: #c5cfe0;
+}
+
+/* --- Overlay backdrop --- */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sidebar-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+/* --- Table horizontal scroll on all screen sizes --- */
+.section-table-block,
+.crime-table-block {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.section-table-block .styled-table,
+.crime-table-block .styled-table {
+  min-width: 600px;
+}
+
+/* ================================================================
+   BREAKPOINT: ≤ 1024px  (Tablet & smaller desktop)
+   ================================================================ */
+@media (max-width: 1024px) {
+  /* Show hamburger */
+  .sidebar-toggle-btn {
+    display: flex;
+  }
+
+  /* Sidebar becomes off-canvas drawer */
+  .sidebar {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    height: 100vh;
+    z-index: 1000;
+    transform: translateX(-260px);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.28s ease;
+    animation: none !important;
+    overflow-y: auto;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 8px 0 36px rgba(16, 30, 54, 0.22);
+  }
+
+  /* Navbar stretches full width */
+  .navbar {
+    left: 0 !important;
+    padding: 12px 16px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Main content no sidebar offset */
+  .main-content {
+    margin-left: 0 !important;
+    margin-top: 80px !important;
+  }
+
+  /* Dashboard layout — remove negative top margin that causes card overlap */
+  .dashboard-cards {
+    padding: 0 16px;
+    gap: 16px;
+    margin-top: 20px !important;
+  }
+  .card {
+    margin-top: 0 !important;
+  }
+  .dashboard-main,
+  .dashboard-bottom {
+    margin: 20px 16px 0;
+    gap: 16px;
+  }
+  .overview-card,
+  .orders-card,
+  .page-visits-card,
+  .action-queue-card {
+    min-width: 0;
+  }
+  .action-queue-card {
+    min-width: 0 !important;
+  }
+}
+
+/* ================================================================
+   BREAKPOINT: ≤ 768px  (Mobile)
+   ================================================================ */
+@media (max-width: 768px) {
+  /* Navbar */
+  .navbar {
+    padding: 8px 10px;
+    min-height: 54px;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .navbar-title {
+    font-size: 14px;
+    min-width: 0;
+    flex: 1 1 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .navbar-logo-img {
+    width: 90px;
+    height: 38px;
+  }
+  .navbar-search {
+    width: auto;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .global-smart-search {
+    min-width: 0;
+    width: clamp(100px, 36vw, 220px);
+    max-width: 220px;
+  }
+  .global-smart-search-hint {
+    display: none;
+  }
+  .global-smart-search-field {
+    padding: 7px 10px;
+  }
+  .navbar-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Main content */
+  .main-content {
+    margin-top: 64px !important;
+    padding: 0;
+  }
+
+  /* Sections */
+  .main-section {
+    margin: 0 6px 14px 6px;
+    padding: 14px 8px 12px 8px;
+    border-radius: 8px;
+  }
+  .main-section h2 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+
+  /* Dashboard cards — 2-column grid on mobile, remove negative overlap margin */
+  .dashboard-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0 8px;
+    gap: 10px;
+    margin-top: 16px !important;   /* kill the -55px negative margin */
+  }
+  .card {
+    min-width: 0;
+    margin-top: 0 !important;      /* card already had margin-top:55px to counter parent */
+    padding: 14px 10px;
+  }
+  .card-value {
+    font-size: 22px;
+  }
+  .card-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    line-height: 30px;
+  }
+
+  /* Dashboard main/bottom — single column */
+  .dashboard-main,
+  .dashboard-bottom {
+    flex-direction: column;
+    margin: 12px 8px 0;
+    gap: 10px;
+  }
+  .overview-card,
+  .orders-card,
+  .page-visits-card,
+  .action-queue-card {
+    min-width: 0;
+    padding: 12px 10px;
+    min-height: unset;
+  }
+  .orders-chart-wrap {
+    height: 220px;
+  }
+
+  /* Filters bar */
+  .filters-bar {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filters-bar input,
+  .filters-bar select {
+    flex: 1 1 130px;
+    min-width: 0;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .filters-bar button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  /* Table buttons */
+  .styled-table td button,
+  .styled-table td .btn {
+    font-size: 11px;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .styled-table th,
+  .styled-table td {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  /* Widget bar */
+  .widget-bar,
+  .analytics-widgets {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Action bars */
+  .donations-actions,
+  .withdraw-actions,
+  .broadcast-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  /* Section headers with flex row (inline-styled) */
+  .main-section > div[style*="justify-content: space-between"] {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  /* Admin post composer */
+  .admin-post-card {
+    margin: 0;
+    padding: 12px 8px;
+  }
+
+  /* AI results grid */
+  .ai-results-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  /* Crime map */
+  #crime-map {
+    height: 280px;
+  }
+}
+
+/* ================================================================
+   BREAKPOINT: ≤ 480px  (Small phones)
+   ================================================================ */
+@media (max-width: 480px) {
+  .navbar-title {
+    display: none;
+  }
+  .global-smart-search {
+    width: clamp(90px, 45vw, 180px);
+  }
+  .navbar {
+    padding: 7px 8px;
+    min-height: 50px;
+  }
+  .main-content {
+    margin-top: 58px !important;
+  }
+
+  /* Cards go single column on very small phones */
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 12px 8px;
+  }
+
+  /* Section */
+  .main-section {
+    margin: 0 3px 10px 3px;
+    padding: 10px 4px;
+    border-radius: 6px;
+  }
+  .main-section h2 {
+    font-size: 1rem;
+  }
+
+  /* AI results */
+  .ai-results-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Filters stack fully */
+  .filters-bar input,
+  .filters-bar select {
+    flex: 1 1 100%;
+  }
+}

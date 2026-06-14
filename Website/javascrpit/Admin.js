@@ -1,3 +1,49 @@
+// Responsive sidebar: hamburger toggle for mobile/tablet
+(function () {
+  const toggleBtn = document.getElementById('sidebar-toggle-btn');
+  const sidebar   = document.querySelector('.sidebar');
+  const overlay   = document.getElementById('sidebar-overlay');
+  if (!toggleBtn || !sidebar || !overlay) return;
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    toggleBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+  }
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+
+  // Close when clicking overlay
+  overlay.addEventListener('click', closeSidebar);
+
+  // Close when a sidebar nav item is clicked (SPA navigation)
+  sidebar.querySelectorAll('li[data-section]').forEach(li => {
+    li.addEventListener('click', () => {
+      if (window.innerWidth <= 1024) closeSidebar();
+    });
+  });
+
+  // On resize to desktop, reset state
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1024) {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+    }
+  });
+})();
+
 // Camera Connections (salesChart canvas) - now fetches live DB data
 const cameraLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const cameraCtx = document.getElementById('salesChart').getContext('2d');

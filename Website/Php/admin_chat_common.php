@@ -143,7 +143,7 @@ function adminChatIsAdminRequest(): bool {
 
     $referer = (string)($_SERVER['HTTP_REFERER'] ?? '');
     $path = strtolower((string)parse_url($referer, PHP_URL_PATH));
-    return $path !== '' && basename($path) === 'admin.html';
+    return $path !== '' && stripos(basename($path), 'admin') !== false;
 }
 
 function adminChatRequireParticipant(): array {
