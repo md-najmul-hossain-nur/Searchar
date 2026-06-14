@@ -22,7 +22,7 @@ alerted_feeds = {}
 # Per-feed consecutive detection counter — fire must be seen N times in a row before alerting
 pending_detections = {}
 
-FIRE_DETECTOR_ENABLED = False
+FIRE_DETECTOR_ENABLED = True
 
 def set_fire_detector_enabled(status):
     global FIRE_DETECTOR_ENABLED

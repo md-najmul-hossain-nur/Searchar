@@ -58,9 +58,9 @@ if (!is_array($data)) {
     exit;
 }
 
-$donorName = trim((string)($data['donor_name'] ?? ''));
-$senderMobile = trim((string)($data['donor_phone'] ?? ''));
-$receiverNumber = trim((string)($data['receiver_number'] ?? ''));
+$donorName = trim((string)($data['donor_name'] ?? $data['name'] ?? ''));
+$senderMobile = trim((string)($data['donor_phone'] ?? $data['mobile'] ?? ''));
+$receiverNumber = '01743094595'; // hardcoded — never trust client for receiver number
 $txId = trim((string)($data['tx_id'] ?? ''));
 $amount = (float)($data['amount'] ?? 0);
 
