@@ -64,7 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const heroVideo = document.getElementById('hero-video');
   if (heroVideo) {
-    heroVideo.muted = false;
+    // Browsers block unmuted autoplay — start muted, unmute only after user interaction
+    heroVideo.muted = true;
     heroVideo.volume = 1;
     const playAttempt = heroVideo.play();
     if (playAttempt && typeof playAttempt.catch === 'function') {
@@ -72,6 +73,9 @@ document.addEventListener('DOMContentLoaded', () => {
         heroVideo.controls = true;
       });
     }
+    heroVideo.addEventListener('click', () => {
+      heroVideo.muted = !heroVideo.muted;
+    }, { once: false });
   }
 
 
