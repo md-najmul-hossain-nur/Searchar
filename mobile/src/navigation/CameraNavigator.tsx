@@ -1,0 +1,52 @@
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '@constants/colors';
+import { Routes } from '@constants/routes';
+
+import { CameraHomeScreen } from '@screens/camera/CameraHomeScreen';
+import { FeedsScreen }      from '@screens/camera/FeedsScreen';
+import { UploadFeedScreen } from '@screens/camera/UploadFeedScreen';
+import { ProfileScreen }    from '@screens/user/ProfileScreen';
+import { NotificationsScreen } from '@screens/user/NotificationsScreen';
+
+const Tab   = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+
+function CameraTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: Colors.roles.contributor,
+        tabBarInactiveTintColor: Colors.textSecondary,
+        tabBarStyle: { backgroundColor: Colors.surface, borderTopColor: Colors.border },
+        tabBarIcon: ({ color, size }) => {
+          const icons: Record<string, keyof typeof Ionicons.glyphMap> = {
+            [Routes.CameraHome]: 'home',
+            [Routes.Feeds]:      'videocam',
+            [Routes.Earnings]:   'cash',
+            [Routes.Profile]:    'person',
+          };
+          return <Ionicons name={icons[route.name] ?? 'ellipse'} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name={Routes.CameraHome} component={CameraHomeScreen} options={{ title: 'Home' }} />
+      <Tab.Screen name={Routes.Feeds}      component={FeedsScreen}      options={{ title: 'My Feeds' }} />
+      <Tab.Screen name={Routes.Earnings}   component={CameraHomeScreen} options={{ title: 'Earnings' }} />
+      <Tab.Screen name={Routes.Profile}    component={ProfileScreen}    options={{ title: 'Profile' }} />
+    </Tab.Navigator>
+  );
+}
+
+export function CameraNavigator() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="CameraTabs"           component={CameraTabs} />
+      <Stack.Screen name={Routes.UploadFeed}    component={UploadFeedScreen} />
+      <Stack.Screen name={Routes.Notifications} component={NotificationsScreen} />
+    </Stack.Navigator>
+  );
+}
