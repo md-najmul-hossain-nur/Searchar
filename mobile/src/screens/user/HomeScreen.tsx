@@ -8,16 +8,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '@store/auth.store';
 import { useAppStore } from '@store/app.store';
 import { notificationsApi } from '@api/notifications.api';
+import { volunteerApi } from '@api/volunteer.api';
 import { Card } from '@components/ui/Card';
 import { Avatar } from '@components/ui/Avatar';
 import { Colors } from '@constants/colors';
 import { Routes } from '@constants/routes';
 
 const quickActions = [
-  { icon: 'search-outline'    as const, label: 'Missing\nPersons', route: Routes.MissingPersons, color: Colors.error },
-  { icon: 'add-circle-outline'as const, label: 'Report\nMissing',  route: Routes.ReportMissing,  color: Colors.warning },
-  { icon: 'newspaper-outline' as const, label: 'Community\nFeed',  route: Routes.Feed,            color: Colors.primary },
-  { icon: 'notifications-outline'as const, label: 'Notifications', route: Routes.Notifications,  color: Colors.info },
+  { icon: 'search-outline'       as const, label: 'Missing\nPersons', route: Routes.MissingPersons, color: Colors.error    },
+  { icon: 'add-circle-outline'   as const, label: 'Report\nMissing',  route: Routes.ReportMissing,  color: Colors.warning  },
+  { icon: 'newspaper-outline'    as const, label: 'Community\nFeed',  route: Routes.Feed,           color: Colors.primary  },
+  { icon: 'heart-outline'        as const, label: 'Donate\nnow',      route: Routes.Donation,       color: '#e53935'       },
+  { icon: 'notifications-outline'as const, label: 'Notifications',    route: Routes.Notifications,  color: Colors.info     },
 ];
 
 export function HomeScreen() {
@@ -25,6 +27,7 @@ export function HomeScreen() {
   const { user }               = useAuthStore();
   const { setUnreadNotifications, unreadNotifications } = useAppStore();
   const [refreshing, setRefreshing] = useState(false);
+  const [volunteerStats, setVolunteerStats] = useState<{ total: number; completed: number; pending: number } | null>(null);
 
   const loadUnread = useCallback(async () => {
     try {
@@ -33,11 +36,19 @@ export function HomeScreen() {
     } catch {}
   }, [setUnreadNotifications]);
 
-  useEffect(() => { loadUnread(); }, [loadUnread]);
+  const loadVolunteerStats = useCallback(async () => {
+    try {
+      const stats = await volunteerApi.achievements();
+      // Only show volunteer section if user has at least 1 mission (has combo role)
+      if (stats.total > 0 || stats.completed > 0) setVolunteerStats(stats);
+    } catch {}
+  }, []);
+
+  useEffect(() => { loadUnread(); loadVolunteerStats(); }, [loadUnread, loadVolunteerStats]);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadUnread();
+    await Promise.all([loadUnread(), loadVolunteerStats()]);
     setRefreshing(false);
   };
 
@@ -97,6 +108,53 @@ export function HomeScreen() {
           ))}
         </View>
 
+        {/* Volunteer section (only if user has combo volunteer role) */}
+        {volunteerStats ? (
+          <>
+            <Text style={styles.sectionTitle}>Volunteer Activity</Text>
+            <View style={styles.volunteerRow}>
+              {[
+                { label: 'Total',     value: volunteerStats.total,     color: Colors.roles.volunteer },
+                { label: 'Done',      value: volunteerStats.completed, color: Colors.success         },
+                { label: 'Active',    value: volunteerStats.pending,   color: Colors.warning         },
+              ].map((s) => (
+                <TouchableOpacity
+                  key={s.label}
+                  style={[styles.volunteerCard, { borderTopColor: s.color, borderTopWidth: 3 }]}
+                  onPress={() => navigation.navigate(Routes.Missions)}
+                >
+                  <Text style={[styles.volunteerVal, { color: s.color }]}>{s.value}</Text>
+                  <Text style={styles.volunteerLabel}>{s.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={styles.volunteerLink}
+              onPress={() => navigation.navigate(Routes.Missions)}
+            >
+              <Ionicons name="clipboard-outline" size={18} color={Colors.roles.volunteer} />
+              <Text style={styles.volunteerLinkText}>View My Missions</Text>
+              <Ionicons name="chevron-forward" size={16} color={Colors.roles.volunteer} />
+            </TouchableOpacity>
+          </>
+        ) : (
+          /* Show Apply as Volunteer banner for regular users */
+          <TouchableOpacity
+            style={styles.applyBanner}
+            onPress={() => navigation.navigate(Routes.VolunteerApply)}
+            activeOpacity={0.85}
+          >
+            <View style={styles.applyIconWrap}>
+              <Ionicons name="shield-checkmark-outline" size={28} color={Colors.roles.volunteer} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.applyTitle}>Become a Volunteer</Text>
+              <Text style={styles.applySub}>Help your community — earn XP &amp; ranks</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={Colors.roles.volunteer} />
+          </TouchableOpacity>
+        )}
+
         {/* Emergency banner */}
         <Card style={styles.emergencyCard} padding={18}>
           <View style={styles.emergencyRow}>
@@ -134,4 +192,14 @@ const styles = StyleSheet.create({
   emergencyRow:   { flexDirection: 'row', alignItems: 'center' },
   emergencyTitle: { fontWeight: '700', fontSize: 15, color: Colors.error },
   emergencyText:  { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
+  volunteerRow:   { flexDirection: 'row', paddingHorizontal: 16, gap: 10, marginBottom: 8 },
+  volunteerCard:  { flex: 1, backgroundColor: Colors.surface, borderRadius: 12, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: Colors.border },
+  volunteerVal:   { fontSize: 22, fontWeight: '900' },
+  volunteerLabel: { fontSize: 11, color: Colors.textSecondary, marginTop: 2 },
+  volunteerLink:  { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, marginBottom: 8, backgroundColor: Colors.roles.volunteer + '10', padding: 12, borderRadius: 10, borderWidth: 1, borderColor: Colors.roles.volunteer + '30' },
+  volunteerLinkText: { flex: 1, fontSize: 14, fontWeight: '600', color: Colors.roles.volunteer },
+  applyBanner:    { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginBottom: 16, backgroundColor: Colors.roles.volunteer + '10', borderWidth: 1, borderColor: Colors.roles.volunteer + '30', borderRadius: 14, padding: 16 },
+  applyIconWrap:  { width: 52, height: 52, borderRadius: 14, backgroundColor: Colors.roles.volunteer + '20', alignItems: 'center', justifyContent: 'center' },
+  applyTitle:     { fontWeight: '700', fontSize: 15, color: Colors.roles.volunteer },
+  applySub:       { fontSize: 12, color: Colors.textSecondary, marginTop: 2 },
 });

@@ -14,6 +14,14 @@ export const profileApi = {
     if (!data.success) throw new Error(data.error ?? 'Update failed');
   },
 
+  changePassword: async (currentPassword: string, newPassword: string): Promise<void> => {
+    const { data } = await apiClient.post<ApiResponse>('/mobile_change_password.php', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+    if (!data.success) throw new Error(data.error ?? 'Password change failed');
+  },
+
   uploadPhoto: async (uri: string, fieldName: 'profile_photo' | 'cover_photo'): Promise<string> => {
     const form = new FormData();
     const filename = uri.split('/').pop() ?? 'photo.jpg';

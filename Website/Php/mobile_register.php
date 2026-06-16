@@ -9,12 +9,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 require_once __DIR__ . '/db.php';
 
-$body      = json_decode(file_get_contents('php://input'), true) ?? [];
-$fullName  = trim($body['full_name'] ?? '');
-$email     = trim($body['email'] ?? '');
-$mobile    = trim($body['mobile'] ?? '');
-$password  = $body['password'] ?? '';
-$fcmToken  = trim($body['fcm_token'] ?? '');
+$body     = json_decode(file_get_contents('php://input'), true) ?? [];
+$fullName = trim($body['full_name'] ?? '');
+$email    = trim($body['email'] ?? '');
+$mobile   = trim($body['mobile'] ?? '');
+$password = $body['password'] ?? '';
+$role     = trim($body['role'] ?? 'user');
+$fcmToken = trim($body['fcm_token'] ?? '');
+
+$allowedRoles = ['user' => 'users', 'volunteer' => 'volunteers', 'policeman' => 'policemen', 'contributor' => 'camera_contributors'];
+if (!array_key_exists($role, $allowedRoles)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'error' => 'Invalid role']);
+    exit;
+}
 
 if (!$fullName || !$password || (!$email && !$mobile)) {
     http_response_code(400);
@@ -34,16 +42,10 @@ if ($email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit;
 }
 
-// Check duplicate across all user tables
-$checks = [
-    ['users','email','mobile'],
-    ['volunteers','email','mobile'],
-    ['policemen','email','mobile'],
-    ['camera_contributors','email','mobile'],
-];
-foreach ($checks as [$t, $ec, $mc]) {
+// Check duplicate across all role tables
+foreach (['users','volunteers','policemen','camera_contributors'] as $t) {
     if ($email) {
-        $s = $pdo->prepare("SELECT 1 FROM `$t` WHERE `$ec` = :v LIMIT 1");
+        $s = $pdo->prepare("SELECT 1 FROM `$t` WHERE email = :v LIMIT 1");
         $s->execute([':v' => $email]);
         if ($s->fetchColumn()) {
             http_response_code(409);
@@ -52,20 +54,23 @@ foreach ($checks as [$t, $ec, $mc]) {
         }
     }
     if ($mobile) {
-        $s = $pdo->prepare("SELECT 1 FROM `$t` WHERE `$mc` = :v LIMIT 1");
+        $s = $pdo->prepare("SELECT 1 FROM `$t` WHERE mobile = :v LIMIT 1");
         $s->execute([':v' => $mobile]);
         if ($s->fetchColumn()) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'error' => 'Mobile already registered']);
+            echo json_encode(['success' => false, 'error' => 'Mobile number already registered']);
             exit;
         }
     }
 }
 
-$hash = password_hash($password, PASSWORD_BCRYPT);
-$ins  = $pdo->prepare(
-    'INSERT INTO users (full_name, email, mobile, password_hash, created_at)
-     VALUES (:name, :email, :mobile, :hash, NOW())'
+$table = $allowedRoles[$role];
+$hash  = password_hash($password, PASSWORD_BCRYPT);
+
+// Insert into the correct role table
+$ins = $pdo->prepare(
+    "INSERT INTO `$table` (full_name, email, mobile, password_hash, created_at)
+     VALUES (:name, :email, :mobile, :hash, NOW())"
 );
 $ins->execute([
     ':name'   => $fullName,
@@ -73,9 +78,9 @@ $ins->execute([
     ':mobile' => $mobile ?: null,
     ':hash'   => $hash,
 ]);
-$userId = (int)$pdo->lastInsertId();
+$newId = (int)$pdo->lastInsertId();
 
-// Auto-login: issue token
+// Auto-login: issue mobile token
 $pdo->exec("CREATE TABLE IF NOT EXISTS mobile_tokens (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
@@ -94,17 +99,17 @@ $token = bin2hex(random_bytes(40));
 $pdo->prepare(
     'INSERT INTO mobile_tokens (user_id, role, token, fcm_token, expires_at)
      VALUES (:uid, :role, :token, :fcm, DATE_ADD(NOW(), INTERVAL 30 DAY))'
-)->execute([':uid'=>$userId,':role'=>'user',':token'=>$token,':fcm'=>$fcmToken ?: null]);
+)->execute([':uid' => $newId, ':role' => $role, ':token' => $token, ':fcm' => $fcmToken ?: null]);
 
 echo json_encode([
     'success' => true,
     'token'   => $token,
     'user'    => [
-        'id'            => $userId,
-        'role'          => 'user',
+        'id'            => $newId,
+        'role'          => $role,
         'full_name'     => $fullName,
-        'email'         => $email,
-        'mobile'        => $mobile,
+        'email'         => $email ?: null,
+        'mobile'        => $mobile ?: null,
         'profile_photo' => null,
     ],
 ]);

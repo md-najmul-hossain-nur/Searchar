@@ -25,10 +25,13 @@ export function CameraHomeScreen() {
   useEffect(() => { load(); }, []);
 
   const menu = [
-    { icon: 'videocam-outline'   as const, label: 'My Camera Feeds', sub: `${earnings.total_feeds} feeds`,  route: Routes.Feeds },
-    { icon: 'cloud-upload-outline'as const,label: 'Upload New Feed',  sub: 'Add a new CCTV feed',           route: Routes.UploadFeed },
-    { icon: 'cash-outline'       as const, label: 'Earnings',        sub: `${earnings.total_hours}h recorded`, route: Routes.CameraHome },
-    { icon: 'notifications-outline'as const, label: 'Notifications', sub: 'Alerts & updates',              route: Routes.Notifications },
+    { icon: 'videocam-outline'      as const, label: 'My Camera Feeds',    sub: `${earnings.total_feeds} feeds`,     route: Routes.Feeds        },
+    { icon: 'cloud-upload-outline'  as const, label: 'Upload New Feed',    sub: 'Add a new CCTV feed',               route: Routes.UploadFeed   },
+    { icon: 'cash-outline'          as const, label: 'Earnings',           sub: `${earnings.total_hours}h recorded`, route: Routes.Earnings     },
+    { icon: 'wallet-outline'        as const, label: 'Withdraw Earnings',  sub: 'Request bKash / Nagad payment',     route: Routes.Withdrawal   },
+    { icon: 'newspaper-outline'     as const, label: 'Community Feed',     sub: 'View & post community updates',     route: Routes.CommunityFeed},
+    { icon: 'heart-outline'         as const, label: 'Donate',             sub: 'Support the platform',              route: Routes.Donation     },
+    { icon: 'notifications-outline' as const, label: 'Notifications',      sub: 'Alerts & updates',                  route: Routes.Notifications},
   ];
 
   return (

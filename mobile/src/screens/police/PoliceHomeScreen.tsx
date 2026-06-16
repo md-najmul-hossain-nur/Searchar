@@ -23,9 +23,13 @@ export function PoliceHomeScreen() {
   useEffect(() => { load(); }, []);
 
   const menu = [
-    { icon: 'document-text-outline' as const, label: 'Active Cases',    route: Routes.Cases,     sub: 'View and manage crime cases' },
-    { icon: 'megaphone-outline'     as const, label: 'Request Broadcast', route: Routes.Broadcast, sub: 'Send emergency broadcast' },
-    { icon: 'notifications-outline' as const, label: 'Notifications',    route: Routes.Notifications, sub: `${unread} unread` },
+    { icon: 'document-text-outline'  as const, label: 'Active Cases',        route: Routes.Cases,          sub: 'View and manage crime cases'    },
+    { icon: 'megaphone-outline'      as const, label: 'Request Broadcast',   route: Routes.Broadcast,      sub: 'Send emergency broadcast'       },
+    { icon: 'checkmark-circle-outline'as const,label: 'Volunteer Proofs',    route: Routes.VolunteerProofs,sub: 'Review mission proof submissions'},
+    { icon: 'warning-outline'        as const, label: 'Red Zone Alerts',     route: Routes.RedZone,        sub: 'View active incidents'          },
+    { icon: 'newspaper-outline'      as const, label: 'Community Feed',      route: Routes.CommunityFeed,  sub: 'View & post community updates'  },
+    { icon: 'heart-outline'           as const, label: 'Donate',              route: Routes.Donation,       sub: 'Support the platform'           },
+    { icon: 'notifications-outline'  as const, label: 'Notifications',       route: Routes.Notifications,  sub: `${unread} unread`               },
   ];
 
   return (

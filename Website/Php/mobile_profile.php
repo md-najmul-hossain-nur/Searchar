@@ -38,6 +38,39 @@ if (!isset($map[$role])) {
 
 [$table, $idCol] = $map[$role];
 
+// Handle photo upload
+$action = $_GET['action'] ?? '';
+if ($action === 'upload_photo' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Mobile sends file directly with key 'profile_photo' or 'cover_photo'
+    $field = '';
+    if (!empty($_FILES['profile_photo']['tmp_name'])) $field = 'profile_photo';
+    elseif (!empty($_FILES['cover_photo']['tmp_name'])) $field = 'cover_photo';
+    if (!$field) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Missing profile_photo or cover_photo file']);
+        exit;
+    }
+    $ext = strtolower(pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg','jpeg','png','webp'])) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'error' => 'Image must be jpg, jpeg, png, or webp']);
+        exit;
+    }
+    $uploadDir = __DIR__ . '/../uploads/' . $role . '/';
+    if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
+    $filename = $field . '_' . $userId . '_' . time() . '.' . $ext;
+    if (!move_uploaded_file($_FILES[$field]['tmp_name'], $uploadDir . $filename)) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Upload failed']);
+        exit;
+    }
+    $pdo->prepare("UPDATE `$table` SET `$field` = :f WHERE `$idCol` = :id")
+        ->execute([':f' => $filename, ':id' => $userId]);
+    $url = $uploadsBase . $role . '/' . $filename;
+    echo json_encode(['success' => true, 'data' => ['url' => $url]]);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $stmt = $pdo->prepare("SELECT * FROM `$table` WHERE `$idCol` = :id LIMIT 1");
     $stmt->execute([':id' => $userId]);

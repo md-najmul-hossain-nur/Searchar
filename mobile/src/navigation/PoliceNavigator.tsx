@@ -10,6 +10,14 @@ import { CasesScreen }         from '@screens/police/CasesScreen';
 import { BroadcastScreen }     from '@screens/police/BroadcastScreen';
 import { ProfileScreen }       from '@screens/user/ProfileScreen';
 import { NotificationsScreen } from '@screens/user/NotificationsScreen';
+import { EditProfileScreen }   from '@screens/shared/EditProfileScreen';
+import { ChangePasswordScreen }from '@screens/shared/ChangePasswordScreen';
+import { CreatePostScreen }        from '@screens/shared/CreatePostScreen';
+import { FeedScreen }              from '@screens/user/FeedScreen';
+import { RedZoneScreen }           from '@screens/police/RedZoneScreen';
+import { VolunteerProofsScreen }   from '@screens/police/VolunteerProofsScreen';
+import { DonationScreen }          from '@screens/user/DonationScreen';
+import { PostDetailScreen }        from '@screens/shared/PostDetailScreen';
 
 const Tab   = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -45,7 +53,15 @@ export function PoliceNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="PoliceTabs"           component={PoliceTabs} />
-      <Stack.Screen name={Routes.Notifications} component={NotificationsScreen} />
+      <Stack.Screen name={Routes.Notifications}  component={NotificationsScreen} />
+      <Stack.Screen name={Routes.EditProfile}    component={EditProfileScreen} />
+      <Stack.Screen name={Routes.ChangePassword} component={ChangePasswordScreen} />
+      <Stack.Screen name={Routes.CommunityFeed}   component={FeedScreen} />
+      <Stack.Screen name={Routes.CreatePost}      component={CreatePostScreen} />
+      <Stack.Screen name={Routes.RedZone}         component={RedZoneScreen} />
+      <Stack.Screen name={Routes.VolunteerProofs} component={VolunteerProofsScreen} />
+      <Stack.Screen name={Routes.Donation}        component={DonationScreen} />
+      <Stack.Screen name={Routes.PostDetail}      component={PostDetailScreen} />
     </Stack.Navigator>
   );
 }

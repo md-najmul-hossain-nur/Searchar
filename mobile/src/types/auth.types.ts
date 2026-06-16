@@ -26,6 +26,7 @@ export interface RegisterPayload {
   email?: string;
   mobile?: string;
   password: string;
+  role?: string;
   fcm_token?: string;
 }
 

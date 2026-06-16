@@ -11,6 +11,12 @@ import { AchievementsScreen }  from '@screens/volunteer/AchievementsScreen';
 import { ProfileScreen }       from '@screens/user/ProfileScreen';
 import { NotificationsScreen } from '@screens/user/NotificationsScreen';
 import { SubmitProofScreen }   from '@screens/volunteer/SubmitProofScreen';
+import { EditProfileScreen }   from '@screens/shared/EditProfileScreen';
+import { ChangePasswordScreen }from '@screens/shared/ChangePasswordScreen';
+import { CreatePostScreen }    from '@screens/shared/CreatePostScreen';
+import { FeedScreen }          from '@screens/user/FeedScreen';
+import { DonationScreen }      from '@screens/user/DonationScreen';
+import { PostDetailScreen }    from '@screens/shared/PostDetailScreen';
 
 const Tab   = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -48,6 +54,12 @@ export function VolunteerNavigator() {
       <Stack.Screen name="VolunteerTabs"        component={VolunteerTabs} />
       <Stack.Screen name={Routes.SubmitProof}   component={SubmitProofScreen} />
       <Stack.Screen name={Routes.Notifications} component={NotificationsScreen} />
+      <Stack.Screen name={Routes.EditProfile}    component={EditProfileScreen} />
+      <Stack.Screen name={Routes.ChangePassword} component={ChangePasswordScreen} />
+      <Stack.Screen name={Routes.CommunityFeed}  component={FeedScreen} />
+      <Stack.Screen name={Routes.CreatePost}     component={CreatePostScreen} />
+      <Stack.Screen name={Routes.Donation}       component={DonationScreen} />
+      <Stack.Screen name={Routes.PostDetail}     component={PostDetailScreen} />
     </Stack.Navigator>
   );
 }

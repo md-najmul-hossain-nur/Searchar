@@ -20,19 +20,31 @@ export interface UserProfile {
   created_at: string;
 }
 
+export interface PostComment {
+  comment_id: number;
+  actor_name: string;
+  actor_role: string;
+  is_anonymous: boolean;
+  comment_text: string;
+  created_at: string;
+}
+
 export interface Post {
   id: number;
   case_id: string | null;
   author_role: string;
+  author_id: number;
   author_name: string;
   category: string;
   text: string;
   media_url: string | null;
   media_type: string | null;
   share_anonymous: number;
+  status?: string;
   created_at: string;
   likes_count: number;
   comments_count: number;
+  liked_by_me: boolean;
 }
 
 export interface MissingPerson {

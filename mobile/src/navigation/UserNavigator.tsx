@@ -6,12 +6,21 @@ import { Colors } from '@constants/colors';
 import { Routes } from '@constants/routes';
 import { useAppStore } from '@store/app.store';
 
-import { HomeScreen }          from '@screens/user/HomeScreen';
-import { FeedScreen }          from '@screens/user/FeedScreen';
-import { MissingPersonsScreen }from '@screens/user/MissingPersonsScreen';
-import { ReportMissingScreen } from '@screens/user/ReportMissingScreen';
-import { ProfileScreen }       from '@screens/user/ProfileScreen';
-import { NotificationsScreen } from '@screens/user/NotificationsScreen';
+import { HomeScreen }           from '@screens/user/HomeScreen';
+import { FeedScreen }           from '@screens/user/FeedScreen';
+import { MissingPersonsScreen } from '@screens/user/MissingPersonsScreen';
+import { ReportMissingScreen }  from '@screens/user/ReportMissingScreen';
+import { ProfileScreen }        from '@screens/user/ProfileScreen';
+import { NotificationsScreen }  from '@screens/user/NotificationsScreen';
+import { EditProfileScreen }    from '@screens/shared/EditProfileScreen';
+import { ChangePasswordScreen } from '@screens/shared/ChangePasswordScreen';
+import { CreatePostScreen }     from '@screens/shared/CreatePostScreen';
+import { MissionsScreen }         from '@screens/volunteer/MissionsScreen';
+import { AchievementsScreen }     from '@screens/volunteer/AchievementsScreen';
+import { SubmitProofScreen }      from '@screens/volunteer/SubmitProofScreen';
+import { VolunteerApplyScreen }   from '@screens/user/VolunteerApplyScreen';
+import { DonationScreen }         from '@screens/user/DonationScreen';
+import { PostDetailScreen }       from '@screens/shared/PostDetailScreen';
 
 const Tab   = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -51,6 +60,15 @@ export function UserNavigator() {
       <Stack.Screen name="HomeTabs"          component={HomeTabs} />
       <Stack.Screen name={Routes.ReportMissing}  component={ReportMissingScreen} />
       <Stack.Screen name={Routes.Notifications}  component={NotificationsScreen} />
+      <Stack.Screen name={Routes.EditProfile}    component={EditProfileScreen} />
+      <Stack.Screen name={Routes.ChangePassword} component={ChangePasswordScreen} />
+      <Stack.Screen name={Routes.CreatePost}     component={CreatePostScreen} />
+      <Stack.Screen name={Routes.Missions}        component={MissionsScreen} />
+      <Stack.Screen name={Routes.Achievements}    component={AchievementsScreen} />
+      <Stack.Screen name={Routes.SubmitProof}     component={SubmitProofScreen} />
+      <Stack.Screen name={Routes.VolunteerApply}  component={VolunteerApplyScreen} />
+      <Stack.Screen name={Routes.Donation}        component={DonationScreen} />
+      <Stack.Screen name={Routes.PostDetail}      component={PostDetailScreen} />
     </Stack.Navigator>
   );
 }

@@ -32,6 +32,22 @@ export const Routes = {
   Feeds:            'Feeds',
   UploadFeed:       'UploadFeed',
   Earnings:         'Earnings',
+
+  // Shared (all roles)
+  EditProfile:      'EditProfile',
+  ChangePassword:   'ChangePassword',
+  CreatePost:       'CreatePost',
+  CommunityFeed:    'CommunityFeed',
+
+  // User extras
+  VolunteerApply:   'VolunteerApply',
+
+  // Police extras
+  RedZone:          'RedZone',
+  VolunteerProofs:  'VolunteerProofs',
+
+  // Camera extras
+  Withdrawal:       'Withdrawal',
 } as const;
 
 export type RouteName = (typeof Routes)[keyof typeof Routes];

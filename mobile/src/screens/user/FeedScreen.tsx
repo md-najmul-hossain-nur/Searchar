@@ -1,14 +1,18 @@
 import React, { useCallback, useState } from 'react';
-import { View, FlatList, StyleSheet, Text, RefreshControl } from 'react-native';
+import { View, FlatList, StyleSheet, Text, RefreshControl, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
 import { postsApi } from '@api/posts.api';
 import { PostCard } from '@components/feed/PostCard';
 import { LoadingSpinner } from '@components/ui/LoadingSpinner';
 import { Colors } from '@constants/colors';
+import { Routes } from '@constants/routes';
 import type { Post } from '@t/user.types';
 
 export function FeedScreen() {
+  const navigation              = useNavigation<any>();
   const [page, setPage]         = useState(1);
   const [allPosts, setAllPosts] = useState<Post[]>([]);
   const [hasMore, setHasMore]   = useState(true);
@@ -43,6 +47,9 @@ export function FeedScreen() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.titleBar}>
         <Text style={styles.title}>Community Feed</Text>
+        <TouchableOpacity style={styles.addBtn} onPress={() => navigation.navigate(Routes.CreatePost)}>
+          <Ionicons name="add" size={22} color="#fff" />
+        </TouchableOpacity>
       </View>
       <FlatList
         data={allPosts}
@@ -65,8 +72,9 @@ export function FeedScreen() {
 
 const styles = StyleSheet.create({
   safe:      { flex: 1, backgroundColor: Colors.background },
-  titleBar:  { backgroundColor: Colors.surface, padding: 16, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  titleBar:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.surface, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.border },
   title:     { fontSize: 20, fontWeight: '800', color: Colors.text },
+  addBtn:    { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
   empty:     { alignItems: 'center', padding: 48 },
   emptyText: { color: Colors.textSecondary, fontSize: 15 },
 });
