@@ -15,11 +15,12 @@ import { Colors } from '@constants/colors';
 import { Routes } from '@constants/routes';
 
 const quickActions = [
-  { icon: 'search-outline'       as const, label: 'Missing\nPersons', route: Routes.MissingPersons, color: Colors.error    },
-  { icon: 'add-circle-outline'   as const, label: 'Report\nMissing',  route: Routes.ReportMissing,  color: Colors.warning  },
-  { icon: 'newspaper-outline'    as const, label: 'Community\nFeed',  route: Routes.Feed,           color: Colors.primary  },
-  { icon: 'heart-outline'        as const, label: 'Donate\nnow',      route: Routes.Donation,       color: '#e53935'       },
-  { icon: 'notifications-outline'as const, label: 'Notifications',    route: Routes.Notifications,  color: Colors.info     },
+  { icon: 'search-outline'       as const, label: 'Missing\nPersons',  route: Routes.MissingPersons,  color: Colors.error    },
+  { icon: 'add-circle-outline'   as const, label: 'Report\nMissing',   route: Routes.ReportMissing,   color: Colors.warning  },
+  { icon: 'newspaper-outline'    as const, label: 'Community\nFeed',   route: Routes.Feed,            color: Colors.primary  },
+  { icon: 'medical-outline'      as const, label: 'Emergency\nMap',    route: Routes.NearbyServices,  color: '#c62828'       },
+  { icon: 'heart-outline'        as const, label: 'Donate\nnow',       route: Routes.Donation,        color: '#e53935'       },
+  { icon: 'notifications-outline'as const, label: 'Notifications',     route: Routes.Notifications,   color: Colors.info     },
 ];
 
 export function HomeScreen() {

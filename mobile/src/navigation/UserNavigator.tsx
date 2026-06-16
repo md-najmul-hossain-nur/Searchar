@@ -21,6 +21,7 @@ import { SubmitProofScreen }      from '@screens/volunteer/SubmitProofScreen';
 import { VolunteerApplyScreen }   from '@screens/user/VolunteerApplyScreen';
 import { DonationScreen }         from '@screens/user/DonationScreen';
 import { PostDetailScreen }       from '@screens/shared/PostDetailScreen';
+import { NearbyServicesScreen }  from '@screens/shared/NearbyServicesScreen';
 
 const Tab   = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -69,6 +70,7 @@ export function UserNavigator() {
       <Stack.Screen name={Routes.VolunteerApply}  component={VolunteerApplyScreen} />
       <Stack.Screen name={Routes.Donation}        component={DonationScreen} />
       <Stack.Screen name={Routes.PostDetail}      component={PostDetailScreen} />
+      <Stack.Screen name={Routes.NearbyServices}  component={NearbyServicesScreen} />
     </Stack.Navigator>
   );
 }

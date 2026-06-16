@@ -48,6 +48,9 @@ export const Routes = {
 
   // Camera extras
   Withdrawal:       'Withdrawal',
+
+  // Shared extras
+  NearbyServices:   'NearbyServices',
 } as const;
 
 export type RouteName = (typeof Routes)[keyof typeof Routes];

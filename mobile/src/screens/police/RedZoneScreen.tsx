@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, FlatList, StyleSheet, RefreshControl, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, StyleSheet, RefreshControl, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { Badge } from '@components/ui/Badge';
 import { Card } from '@components/ui/Card';
 import { LoadingSpinner } from '@components/ui/LoadingSpinner';
 import { Colors } from '@constants/colors';
+import { Routes } from '@constants/routes';
 import { formatRelativeTime } from '@utils/formatters';
 
 interface RedZoneIncident {
@@ -49,11 +50,14 @@ export function RedZoneScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.title}>Red Zone Alerts</Text>
           <Text style={styles.subtitle}>{data.length} active incidents</Text>
         </View>
-        <View style={{ width: 40 }} />
+        <TouchableOpacity style={styles.mapBtn} onPress={() => navigation.navigate(Routes.NearbyServices)}>
+          <Ionicons name="map-outline" size={20} color="#fff" />
+          <Text style={styles.mapBtnText}>Map</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Time filter */}
@@ -85,10 +89,14 @@ export function RedZoneScreen() {
             <Text style={styles.type}>{item.report_type}</Text>
             <Text style={styles.desc} numberOfLines={2}>{item.description}</Text>
             {item.landmark && (
-              <View style={styles.locationRow}>
-                <Ionicons name="location-outline" size={13} color={Colors.textSecondary} />
-                <Text style={styles.location}>{item.landmark}</Text>
-              </View>
+              <TouchableOpacity
+                style={styles.locationRow}
+                onPress={() => Linking.openURL(`https://www.google.com/maps/search/${encodeURIComponent(item.landmark!)}`)}
+              >
+                <Ionicons name="location-outline" size={13} color={Colors.primary} />
+                <Text style={[styles.location, { color: Colors.primary }]}>{item.landmark}</Text>
+                <Ionicons name="open-outline" size={12} color={Colors.primary} />
+              </TouchableOpacity>
             )}
             <Text style={styles.time}>{formatRelativeTime(item.submitted_at)}</Text>
           </Card>
@@ -108,8 +116,10 @@ export function RedZoneScreen() {
 
 const styles = StyleSheet.create({
   safe:            { flex: 1, backgroundColor: Colors.background },
-  header:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.error, padding: 16, paddingTop: 20 },
+  header:          { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colors.error, padding: 16, paddingTop: 20 },
   backBtn:         { width: 40, height: 40, justifyContent: 'center' },
+  mapBtn:          { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  mapBtnText:      { color: '#fff', fontWeight: '700', fontSize: 13 },
   title:           { fontSize: 18, fontWeight: '800', color: '#fff' },
   subtitle:        { fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 1 },
   filterRow:       { flexDirection: 'row', gap: 8, padding: 12, backgroundColor: Colors.surface, borderBottomWidth: 1, borderBottomColor: Colors.border },

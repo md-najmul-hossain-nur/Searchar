@@ -28,6 +28,7 @@ export function PoliceHomeScreen() {
     { icon: 'checkmark-circle-outline'as const,label: 'Volunteer Proofs',    route: Routes.VolunteerProofs,sub: 'Review mission proof submissions'},
     { icon: 'warning-outline'        as const, label: 'Red Zone Alerts',     route: Routes.RedZone,        sub: 'View active incidents'          },
     { icon: 'newspaper-outline'      as const, label: 'Community Feed',      route: Routes.CommunityFeed,  sub: 'View & post community updates'  },
+    { icon: 'medical-outline'          as const, label: 'Emergency Map',       route: Routes.NearbyServices,  sub: 'Hospitals, fire, ambulance'     },
     { icon: 'heart-outline'           as const, label: 'Donate',              route: Routes.Donation,       sub: 'Support the platform'           },
     { icon: 'notifications-outline'  as const, label: 'Notifications',       route: Routes.Notifications,  sub: `${unread} unread`               },
   ];

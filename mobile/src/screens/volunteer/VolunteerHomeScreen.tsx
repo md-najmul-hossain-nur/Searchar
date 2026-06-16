@@ -66,6 +66,7 @@ export function VolunteerHomeScreen() {
             { icon: 'clipboard-outline'    as const, label: 'My Missions',      route: Routes.Missions       },
             { icon: 'trophy-outline'       as const, label: 'Achievements',     route: Routes.Achievements   },
             { icon: 'newspaper-outline'    as const, label: 'Community Feed',   route: Routes.CommunityFeed  },
+            { icon: 'medical-outline'      as const, label: 'Emergency Map',    route: Routes.NearbyServices },
             { icon: 'heart-outline'        as const, label: 'Donate',           route: Routes.Donation       },
             { icon: 'notifications-outline'as const, label: 'Notifications',    route: Routes.Notifications  },
           ].map((item, i) => (
