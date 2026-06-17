@@ -1159,91 +1159,84 @@ try {
 
     </div>
 
-    <!-- Right Sidebar -->
-    <div class="sidebar-right">
-      <div class="notifications notifications-card">
-        <div class="notifications-top">
-          <h4>Recent Notifications</h4>
-          <button type="button" id="notificationsSeeMore" class="notifications-see-more">See more</button>
-        </div>
-        <ul id="recentNotificationsList" class="notifications-list">
-          <li class="notifications-empty">Loading notifications...</li>
-        </ul>
+  </div><!-- end main-feed -->
+
+  <!-- Right Sidebar -->
+  <div class="sidebar-right w-72 flex-shrink-0 space-y-4">
+    <div class="notifications notifications-card bg-white rounded-xl shadow p-4">
+      <div class="notifications-top flex items-center justify-between mb-2">
+        <h4 class="font-bold text-sm text-gray-800">Recent Notifications</h4>
+        <button type="button" id="notificationsSeeMore" class="notifications-see-more text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3 py-1 rounded-full transition">See more</button>
       </div>
-
-     <div class="advert">
-  <h4>Advertisement</h4>
-  <div class="ad-ticker" aria-hidden="true">
-    <div class="ad-ticker-track">Special Offer | City CCTV Bundle | First Aid Bootcamp | Community Safety Partner</div>
-  </div>
-
-  <article class="ad-card ad-card-primary">
-    <small>Sponsored</small>
-    <video src="../Video/DONATION PROMO.mp4" class="ad-thumb" autoplay muted loop playsinline controls></video>
-    <h5 class="ad-title-animate">Support Our Cause</h5>
-    <p>Your donation helps us find missing persons and support volunteers.</p>
-    <a href="#!">Donate Now</a>
-  </article>
-
-  <article class="ad-card ad-card-slider">
-    <small>Partner Offer</small>
-    <div class="ad-slider-container">
-      <div class="ad-slider-track">
-        <img src="../Images/searchar_gen_1_1780673767692.png" alt="Volunteer Rescue Team">
-        <img src="../Images/searchar_gen_2_1780673784234.png" alt="Community Safety Patrol">
-        <img src="../Images/makeachange.jpg" alt="Make a Change">
-        <img src="../Images/together.jpg" alt="Together">
-      </div>
+      <ul id="recentNotificationsList" class="notifications-list space-y-2 max-h-64 overflow-hidden list-none p-0">
+        <li class="notifications-empty text-xs text-gray-400 text-center py-2">Loading notifications...</li>
+      </ul>
     </div>
-    <h5 class="ad-title-animate delay">Community Safety Campaign</h5>
-    <p>Together we can make a difference. Learn how to assist in missing person searches and emergencies.</p>
-    <a href="#!">Join Campaign</a>
-  </article>
-</div>
+
+    <div class="advert bg-white rounded-xl shadow p-4 space-y-4">
+      <h4 class="font-bold text-gray-800">Advertisement</h4>
+      <div class="ad-ticker overflow-hidden" aria-hidden="true"><div class="ad-ticker-track">Special Offer | City CCTV Bundle | First Aid Bootcamp | Community Safety Partner</div></div>
+      <article class="ad-card ad-card-primary">
+        <small class="text-xs text-gray-400 font-semibold uppercase">Sponsored</small>
+        <video src="../Video/DONATION PROMO.mp4" class="ad-thumb w-full rounded-lg mt-1 max-h-40 object-cover" autoplay muted loop playsinline controls></video>
+        <h5 class="font-bold text-sm text-gray-800 mt-2">Support Our Cause</h5>
+        <p class="text-xs text-gray-500 mt-1">Your donation helps us find missing persons and support volunteers.</p>
+        <a href="#!" class="inline-block mt-2 text-xs text-primary font-semibold hover:underline">Donate Now</a>
+      </article>
+      <article class="ad-card ad-card-slider">
+        <small class="text-xs text-gray-400 font-semibold uppercase">Partner Offer</small>
+        <div class="ad-slider-container overflow-hidden rounded-lg mt-1"><div class="ad-slider-track">
+          <img src="../Images/searchar_gen_1_1780673767692.png" alt="Volunteer Rescue Team">
+          <img src="../Images/searchar_gen_2_1780673784234.png" alt="Community Safety Patrol">
+          <img src="../Images/makeachange.jpg" alt="Make a Change">
+          <img src="../Images/together.jpg" alt="Together">
+        </div></div>
+        <h5 class="font-bold text-sm text-gray-800 mt-2">Community Safety Campaign</h5>
+        <p class="text-xs text-gray-500 mt-1">Together we can make a difference.</p>
+        <a href="#!" class="inline-block mt-2 text-xs text-primary font-semibold hover:underline">Join Campaign</a>
+      </article>
+    </div>
+  </div><!-- end sidebar-right -->
+</div><!-- end container -->
+
+<!-- Notifications Drawer -->
 <div id="notificationsDrawerBackdrop" class="notifications-drawer-backdrop"></div>
 <aside id="notificationsDrawer" class="notifications-drawer" aria-hidden="true">
-  <div class="notifications-drawer-header">
-    <h3>All Notifications</h3>
-    <button type="button" id="notificationsDrawerClose" class="notifications-drawer-close">&times;</button>
+  <div class="notifications-drawer-header flex items-center justify-between px-4 py-3 border-b border-gray-100">
+    <h3 class="font-bold text-gray-800">All Notifications</h3>
+    <button type="button" id="notificationsDrawerClose" class="notifications-drawer-close w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-xl text-gray-500 border-none cursor-pointer">&times;</button>
   </div>
-  <div id="allNotificationsList" class="notifications-drawer-list">
-    <div class="notifications-empty">No notifications yet.</div>
+  <div id="allNotificationsList" class="notifications-drawer-list flex-1 overflow-y-auto p-3 space-y-2">
+    <div class="notifications-empty text-sm text-gray-400 text-center py-4">No notifications yet.</div>
   </div>
-  <div class="notifications-drawer-footer"></div>
+  <div class="notifications-drawer-footer sticky bottom-0 px-3 py-2 border-t border-gray-100 bg-white"></div>
 </aside>
 
+<!-- Volunteer Mission Modal -->
+<div id="volunteerMissionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="missionModalTitle" tabindex="-1">
+  <div class="modal-content bg-white rounded-xl shadow-2xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto relative">
+    <button class="close absolute top-3 right-4 text-2xl text-gray-400 hover:text-gray-600 bg-transparent border-none cursor-pointer" onclick="closeMissionModal()" aria-label="Close modal">&times;</button>
+    <h3 id="missionModalTitle" class="font-bold text-lg text-gray-800 mb-4">🧭 Missions for Your Rank</h3>
+    <ul class="mission-list space-y-4 list-none p-0">
+      <li id="mission-proof-single" class="mission-step bg-gray-50 rounded-lg p-3 text-sm" data-step="single">
+        <strong class="text-gray-800">📤 Mission Proof Submission</strong><br>
+        <span class="text-gray-500">Upload one proof file (image/video/pdf) for your assigned mission.</span><br><br>
+        <label class="block text-sm text-gray-600">Submit Proof:<input id="mission-proof-file" type="file" accept="image/*,video/*,application/pdf" class="mt-1 block"/></label>
+        <div id="mission-proof-preview" class="mission-preview-box mt-2"></div>
+        <p id="mission-proof-status" class="mission-status-note text-xs mt-1"></p>
+        <button class="submit-proof-btn mt-2 bg-green-700 hover:bg-green-800 text-white text-sm px-4 py-2 rounded-lg transition" data-mission-proof-submit="1">✅ Submit Proof</button>
+      </li>
+      <li id="mission-history-single" class="mission-step bg-gray-50 rounded-lg p-3 text-sm">
+        <strong class="text-gray-800">🗂 Completed Missions History</strong><br>
+        <span class="text-gray-500">See your previously completed missions below.</span>
+        <div id="mission-history-list" class="mission-history-list mt-2 space-y-2"></div>
+        <p id="mission-history-empty" class="mission-history-empty text-xs text-gray-400 mt-1">No completed mission yet.</p>
+      </li>
+    </ul>
+  </div>
+</div>
 
-
-    <!-- Volunteer Mission Modal moved here to avoid stacking context issues -->
-    <div id="volunteerMissionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="missionModalTitle" tabindex="-1">
-      <div class="modal-content">
-        <button class="close" onclick="closeMissionModal()" aria-label="Close modal">&times;</button>
-        <h3 id="missionModalTitle">🧭 Missions for Your Rank</h3>
-
-        <ul class="mission-list">
-          <li id="mission-proof-single" class="mission-step" data-step="single">
-            <strong>📤 Mission Proof Submission</strong><br>
-            Upload one proof file (image/video/pdf) for your assigned mission.<br><br>
-            <label>
-              Submit Proof:
-              <input id="mission-proof-file" type="file" accept="image/*,video/*,application/pdf" />
-            </label><br><br>
-            <div id="mission-proof-preview" class="mission-preview-box"></div>
-            <p id="mission-proof-status" class="mission-status-note"></p>
-            <button class="submit-proof-btn" data-mission-proof-submit="1">✅ Submit Proof</button>
-          </li>
-
-          <li id="mission-history-single" class="mission-step">
-            <strong>🗂 Completed Missions History</strong><br>
-            See your previously completed missions below.
-            <div id="mission-history-list" class="mission-history-list"></div>
-            <p id="mission-history-empty" class="mission-history-empty">No completed mission yet.</p>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-     </body>
+</body>
        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
       <script src="../javascrpit/Volunteer_Home.js?v=20260409g"></script>
       <script src="../javascrpit/post_interactions_shared.js?v=20260406d"></script>
